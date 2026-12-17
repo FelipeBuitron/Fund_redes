@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quiz interactivo - Modelo OSI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe, #f8fafc, #ede9fe);
+            min-height: 100vh;
+            color: #334155;
+        }
+
+        /* =========================
+           CONTENEDOR PRINCIPAL
+        ========================== */
+
+        .app {
+            width: 92%;
+            max-width: 950px;
+            margin: 35px auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 15px 45px rgba(71, 85, 105, 0.15);
+            overflow: hidden;
+            animation: aparecer 0.7s ease;
+        }
+
+        @keyframes aparecer {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =========================
+           ENCABEZADO
+        ========================== */
+
+        .encabezado {
+            padding: 35px;
+            text-align: center;
+            background: linear-gradient(135deg, #dbeafe, #ede9fe);
+        }
+
+        .icono {
+            font-size: 55px;
+            animation: flotar 3s ease-in-out infinite;
+        }
+
+        @keyframes flotar {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .encabezado h1 {
+            margin: 10px 0;
+            color: #1e3a8a;
+            font-size: 34px;
+        }
+
+        .encabezado p {
+            max-width: 700px;
+            margin: auto;
+            line-height: 1.6;
+            color: #64748b;
+        }
+
+        /* =========================
+           INFORMACIÓN DEL QUIZ
+        ========================== */
+
+        .info {
+            padding: 20px 35px 0;
+        }
+
+        .barra-fondo {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .barra {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #60a5fa, #8b5cf6);
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+
+        .contador {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* =========================
+           PREGUNTA
+        ========================== */
+
+        .contenido {
+            padding: 30px 35px 40px;
+        }
+
+        .pregunta {
+            display: none;
+            animation: deslizar 0.4s ease;
+        }
+
+        .pregunta.activa {
+            display: block;
+        }
+
+        @keyframes deslizar {
+            from {
+                opacity: 0;
+                transform: translateX(25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .tipo {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #ede9fe;
+            color: #6d28d9;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .pregunta h2 {
+            font-size: 22px;
+            line-height: 1.5;
+            color: #1e293b;
+        }
+
+        /* =========================
+           CASO DE ESTUDIO
+        ========================== */
+
+        .caso {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f0f9ff;
+            border-left: 5px solid #38bdf8;
+            border-radius: 12px;
+            line-height: 1.6;
+        }
+
+        .caso strong {
+            color: #0369a1;
+        }
+
+        /* =========================
+           OPCIONES
+        ========================== */
+
+        .opciones {
+            margin-top: 20px;
+        }
+
+        .opcion {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            margin: 12px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: #ffffff;
+        }
+
+        .opcion:hover {
+            border-color: #93c5fd;
+            background: #eff6ff;
+            transform: translateX(5px);
+        }
+
+        .opcion.seleccionada {
+            border-color: #6366f1;
+            background: #eef2ff;
+        }
+
+        .opcion input {
+            margin-top: 3px;
+            accent-color: #6366f1;
+            transform: scale(1.15);
+        }
+
+        .opcion span {
+            line-height: 1.5;
+        }
+
+        /* =========================
+           BOTONES
+        ========================== */
+
+        .navegacion {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        button {
+            border: none;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-anterior {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .btn-anterior:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-siguiente,
+        .btn-finalizar {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-siguiente:hover,
+        .btn-finalizar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+        }
+
+        /* =========================
+           RESULTADO
+        ========================== */
+
+        #resultado {
+            display: none;
+            padding: 45px 35px;
+            text-align: center;
+            animation: aparecer 0.6s ease;
+        }
+
+        .trofeo {
+            font-size: 75px;
+            animation: rebote 1s ease infinite alternate;
+        }
+
+        @keyframes rebote {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-12px);
+            }
+        }
+
+        #resultado h2 {
+            color: #1e3a8a;
+            font-size: 30px;
+        }
+
+        .puntaje {
+            font-size: 48px;
+            font-weight: bold;
+            color: #6366f1;
+            margin: 20px;
+        }
+
+        .mensaje {
+            font-size: 18px;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .resumen {
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .resultado-pregunta {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .correcta {
+            border-left: 5px solid #22c55e;
+        }
+
+        .incorrecta {
+            border-left: 5px solid #ef4444;
+        }
+
+        .reiniciar {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .reiniciar:hover {
+            background: #bfdbfe;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================== */
+
+        @media (max-width: 600px) {
+
+            .encabezado h1 {
+                font-size: 27px;
+            }
+
+            .contenido,
+            .info,
+            #resultado {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .navegacion {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- =========================
+         ENCABEZADO
+    ========================== -->
+
+    <header class="encabezado">
+
+        <div class="icono">🌐</div>
+
+        <h1>Quiz: Modelo OSI</h1>
+
+        <p>
+            Pon a prueba tus conocimientos sobre las capas del modelo OSI,
+            sus funciones y sus diferencias frente al modelo TCP/IP.
+        </p>
+
+    </header>
+
+
+    <!-- =========================
+         PROGRESO
+    ========================== -->
+
+    <div class="info">
+
+        <div class="barra-fondo">
+            <div class="barra" id="barra"></div>
+        </div>
+
+        <div class="contador">
+            <span id="numeroPregunta">Pregunta 1 de 10</span>
+            <span id="porcentaje">0%</span>
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         PREGUNTAS
+    ========================== -->
+
+    <main class="contenido" id="quiz">
+
+        <!-- PREGUNTA 1 -->
+        <section class="pregunta activa">
+
+            <span class="tipo">Verdadero / Falso</span>
+
+            <h2>
+                El modelo OSI tiene siete capas, mientras que el modelo
+                TCP/IP normalmente se representa mediante cuatro capas.
+            </h2>
+
+            <div class="opciones">
+
+                <label class="opcion">
+                    <input type="radio" name="p0" value="V">
+                    <span>Verdadero</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p0" value="F">
+                    <span>Falso</span>
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREGUNTA 2 -->
+        <section class="pregunta">
+
+            <span class="tipo">Verdadero / Falso</span>
+
+            <h2>
+                En el modelo TCP/IP, las funciones que OSI separa en
+                presentación y sesión aparecen como capas independientes.
+            </h2>
+
+            <div class="opciones">
+
+                <label class="opcion">
+                    <input type="radio" name="p1" value="V">
+                    <span>Verdadero</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p1" value="F">
+                    <span>Falso</span>
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREGUNTA 3 -->
+        <section class="pregunta">
+
+            <span class="tipo">Verdadero / Falso</span>
+
+            <h2>
+                OSI y TCP/IP pueden utilizarse para explicar la comunicación
+                en redes, pero no son exactamente el mismo modelo porque
+                organizan sus funciones de manera diferente.
+            </h2>
+
+            <div class="opciones">
+
+                <label class="opcion">
+                    <input type="radio" name="p2" value="V">
+                    <span>Verdadero</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p2" value="F">
+                    <span>Falso</span>
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREGUNTA 4 -->
+        <section class="pregunta">
+
+            <span class="tipo">Selección única</span>
+
+            <h2>
+                ¿Cuál es la principal diferencia estructural entre el modelo
+                OSI y el modelo TCP/IP?
+            </h2>
+
+            <div class="opciones">
+
+                <label class="opcion">
+                    <input type="radio" name="p3" value="A">
+                    <span>OSI tiene siete capas y TCP/IP normalmente cuatro.</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p3" value="B">
+                    <span>OSI tiene cuatro capas y TCP/IP siete.</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p3" value="C">
+                    <span>Ambos tienen exactamente siete capas.</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p3" value="D">
+                    <span>TCP/IP no utiliza capas.</span>
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREGUNTA 5 -->
+        <section class="pregunta">
+
+            <span class="tipo">Selección única</span>
+
+            <div class="caso">
+
+                <strong> Caso de estudio</strong><br>
+
+                Un estudiante está comparando ambos modelos y observa que
+                OSI tiene las capas Aplicación, Presentación y Sesión,
+                mientras que TCP/IP tiene una sola capa llamada Aplicación.
+            </div>
+
+            <h2>
+                ¿Qué explica mejor esta diferencia?
+            </h2>
+
+            <div class="opciones">
+
+                <label class="opcion">
+                    <input type="radio" name="p4" value="A">
+                    <span>TCP/IP elimina completamente esas funciones.</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p4" value="B">
+                    <span>
+                        TCP/IP agrupa funciones que OSI presenta en
+                        diferentes capas.
+                    </span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p4" value="C">
+                    <span>OSI no utiliza protocolos de aplicación.</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p4" value="D">
+                    <span>TCP/IP solo funciona en redes pequeñas.</span>
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREGUNTA 6 -->
+        <section class="pregunta">
+
+            <span class="tipo">Selección única</span>
+
+            <div class="caso">
+
+                <strong>💻 Caso de estudio</strong><br>
+
+                Un computador quiere enviar información a un servidor ubicado
+                en otra red. Para hacerlo necesita identificar la dirección
+                lógica del destino y determinar una ruta hacia él.
+            </div>
+
+            <h2>
+                ¿Qué capa del modelo OSI está principalmente relacionada
+                con esta tarea?
+            </h2>
+
+            <div class="opciones">
+
+                <label class="opcion">
+                    <input type="radio" name="p5" value="A">
+                    <span>Capa 1 - Física</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p5" value="B">
+                    <span>Capa 2 - Enlace de datos</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p5" value="C">
+                    <span>Capa 3 - Red</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p5" value="D">
+                    <span>Capa 7 - Aplicación</span>
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREGUNTA 7 -->
+        <section class="pregunta">
+
+            <span class="tipo">Selección única</span>
+
+            <h2>
+                ¿Cuál de las siguientes relaciones entre OSI y TCP/IP
+                es correcta?
+            </h2>
+
+            <div class="opciones">
+
+                <label class="opcion">
+                    <input type="radio" name="p6" value="A">
+                    <span>
+                        OSI capa 4 corresponde principalmente con
+                        TCP/IP Transporte.
+                    </span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p6" value="B">
+                    <span>
+                        OSI capa 3 corresponde con TCP/IP Aplicación.
+                    </span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p6" value="C">
+                    <span>
+                        OSI capa 7 corresponde con TCP/IP Internet.
+                    </span>
+                </label>
+
+                <label class="opcion">
+                    <input type="radio" name="p6" value="D">
+                    <span>
+                        OSI capa 1 corresponde con TCP/IP Transporte.
+                    </span>
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREGUNTA 8 -->
+        <section class="pregunta">
+
+            <span class="tipo">Selección múltiple</span>
+
+            <h2>
+                Selecciona las afirmaciones correctas sobre las diferencias
+                entre OSI y TCP/IP. <strong>(Puede haber varias respuestas)</strong>
+            </h2>
+
+            <div class="opciones">
+
+                <label class="opcion">
+                    <input type="checkbox" name="p7" value="A">
+                    <span>OSI tiene siete capas.</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="checkbox" name="p7" value="B">
+                    <span>
+                        TCP/IP agrupa las funciones de sesión y presentación
+                        dentro de su capa de aplicación.
+                    </span>
+                </label>
+
+                <label class="opcion">
+                    <input type="checkbox" name="p7" value="C">
+                    <span>
+                        OSI y TCP/IP tienen exactamente la misma estructura.
+                    </span>
+                </label>
+
+                <label class="opcion">
+                    <input type="checkbox" name="p7" value="D">
+                    <span>
+                        TCP/IP normalmente se representa mediante cuatro capas.
+                    </span>
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREGUNTA 9 -->
+        <section class="pregunta">
+
+            <span class="tipo">Selección múltiple</span>
+
+            <div class="caso">
+
+                <strong>🌐 Caso de estudio</strong><br>
+
+                Una red presenta problemas de comunicación. El técnico
+                sospecha que puede existir un problema relacionado con
+                direccionamiento IP o con la comunicación dentro de la
+                red local.
+            </div>
+
+            <h2>
+                ¿Qué elementos podrían estar relacionados con las capas
+                inferiores del modelo OSI? <strong>(Puede haber varias)</strong>
+            </h2>
+
+            <div class="opciones">
+
+                <label class="opcion">
+                    <input type="checkbox" name="p8" value="A">
+                    <span>Direcciones IP</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="checkbox" name="p8" value="B">
+                    <span>Direcciones MAC</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="checkbox" name="p8" value="C">
+                    <span>Transmisión física de bits</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="checkbox" name="p8" value="D">
+                    <span>HTTP como protocolo de aplicación</span>
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREGUNTA 10 -->
+        <section class="pregunta">
+
+            <span class="tipo">Selección múltiple</span>
+
+            <h2>
+                ¿Cuáles de los siguientes protocolos están relacionados con
+                la capa de Transporte del modelo OSI?
+                <strong>(Puede haber varias respuestas)</strong>
+            </h2>
+
+            <div class="opciones">
+
+                <label class="opcion">
+                    <input type="checkbox" name="p9" value="A">
+                    <span>TCP</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="checkbox" name="p9" value="B">
+                    <span>UDP</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="checkbox" name="p9" value="C">
+                    <span>IP</span>
+                </label>
+
+                <label class="opcion">
+                    <input type="checkbox" name="p9" value="D">
+                    <span>HTTP</span>
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             NAVEGACIÓN
+        ========================== -->
+
+        <div class="navegacion">
+
+            <button
+                class="btn-anterior"
+                id="anterior"
+                onclick="anteriorPregunta()">
+                ← Anterior
+            </button>
+
+            <button
+                class="btn-siguiente"
+                id="siguiente"
+                onclick="siguientePregunta()">
+                Siguiente →
+            </button>
+
+            <button
+                class="btn-finalizar"
+                id="finalizar"
+                onclick="calificar()"
+                style="display:none;">
+                Finalizar quiz ✓
+            </button>
+
+        </div>
+
+    </main>
+
+
+    <!-- =========================
+         RESULTADO
+    ========================== -->
+
+    <section id="resultado">
+
+        <div class="trofeo"></div>
+
+        <h2>¡Quiz terminado!</h2>
+
+        <div class="puntaje" id="puntaje">
+            0 / 10
+        </div>
+
+        <p class="mensaje" id="mensaje"></p>
+
+        <div class="resumen" id="resumen"></div>
+
+        <button class="reiniciar" onclick="reiniciarQuiz()">
+            🔄 Intentar nuevamente
+        </button>
+
+    </section>
+
+</div>
+
+
+<script>
+
+    /* ==========================================
+       RESPUESTAS CORRECTAS
+    ========================================== */
+
+    const respuestas = [
+        ["V"],
+        ["F"],
+        ["V"],
+        ["A"],
+        ["B"],
+        ["C"],
+        ["A"],
+        ["A", "B", "D"],
+        ["A", "B", "C"],
+        ["A", "B"]
+    ];
+
+
+    /* ==========================================
+       VARIABLES
+    ========================================== */
+
+    let preguntaActual = 0;
+
+    const preguntas = document.querySelectorAll(".pregunta");
+
+    const totalPreguntas = preguntas.length;
+
+
+    /* ==========================================
+       MOSTRAR PREGUNTA
+    ========================================== */
+
+    function mostrarPregunta(numero) {
+
+        preguntas.forEach((pregunta, indice) => {
+
+            pregunta.classList.remove("activa");
+
+            if (indice === numero) {
+                pregunta.classList.add("activa");
+            }
+
+        });
+
+        actualizarInterfaz();
+
+    }
+
+
+    /* ==========================================
+       ACTUALIZAR BARRA Y BOTONES
+    ========================================== */
+
+    function actualizarInterfaz() {
+
+        const porcentaje =
+            ((preguntaActual + 1) / totalPreguntas) * 100;
+
+        document.getElementById("barra").style.width =
+            porcentaje + "%";
+
+        document.getElementById("numeroPregunta").textContent =
+            "Pregunta " + (preguntaActual + 1) +
+            " de " + totalPreguntas;
+
+        document.getElementById("porcentaje").textContent =
+            Math.round(porcentaje) + "%";
+
+
+        document.getElementById("anterior").style.display =
+            preguntaActual === 0 ? "none" : "block";
+
+
+        if (preguntaActual === totalPreguntas - 1) {
+
+            document.getElementById("siguiente").style.display =
+                "none";
+
+            document.getElementById("finalizar").style.display =
+                "block";
+
+        } else {
+
+            document.getElementById("siguiente").style.display =
+                "block";
+
+            document.getElementById("finalizar").style.display =
+                "none";
+        }
+
+    }
+
+
+    /* ==========================================
+       SIGUIENTE
+    ========================================== */
+
+    function siguientePregunta() {
+
+        if (preguntaActual < totalPreguntas - 1) {
+
+            preguntaActual++;
+
+            mostrarPregunta(preguntaActual);
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+    }
+
+
+    /* ==========================================
+       ANTERIOR
+    ========================================== */
+
+    function anteriorPregunta() {
+
+        if (preguntaActual > 0) {
+
+            preguntaActual--;
+
+            mostrarPregunta(preguntaActual);
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+    }
+
+
+    /* ==========================================
+       MARCAR VISUALMENTE LAS OPCIONES
+    ========================================== */
+
+    document.addEventListener("change", function(event) {
+
+        if (
+            event.target.type === "radio" ||
+            event.target.type === "checkbox"
+        ) {
+
+            const pregunta =
+                event.target.closest(".pregunta");
+
+            const opciones =
+                pregunta.querySelectorAll(".opcion");
+
+            opciones.forEach(opcion => {
+
+                const input =
+                    opcion.querySelector("input");
+
+                if (input.checked) {
+                    opcion.classList.add("seleccionada");
+                } else {
+                    opcion.classList.remove("seleccionada");
+                }
+
+            });
+
+        }
+
+    });
+
+
+    /* ==========================================
+       OBTENER RESPUESTAS DEL USUARIO
+    ========================================== */
+
+    function obtenerRespuesta(indice) {
+
+        const pregunta = preguntas[indice];
+
+        const seleccionadas =
+            pregunta.querySelectorAll("input:checked");
+
+        return Array.from(seleccionadas)
+            .map(input => input.value)
+            .sort();
+
+    }
+
+
+    /* ==========================================
+       COMPARAR RESPUESTAS
+    ========================================== */
+
+    function compararArrays(a, b) {
+
+        if (a.length !== b.length) {
+            return false;
+        }
+
+        return a.every((valor, indice) =>
+            valor === b[indice]
+        );
+
+    }
+
+
+    /* ==========================================
+       CALIFICAR
+    ========================================== */
+
+    function calificar() {
+
+        let puntos = 0;
+
+        const resumen =
+            document.getElementById("resumen");
+
+        resumen.innerHTML = "";
+
+
+        for (let i = 0; i < totalPreguntas; i++) {
+
+            const usuario =
+                obtenerRespuesta(i);
+
+            const correcta =
+                respuestas[i].slice().sort();
+
+            const esCorrecta =
+                compararArrays(usuario, correcta);
+
+
+            if (esCorrecta) {
+                puntos++;
+            }
+
+
+            const item =
+                document.createElement("div");
+
+            item.classList.add(
+                "resultado-pregunta"
+            );
+
+            item.classList.add(
+                esCorrecta
+                    ? "correcta"
+                    : "incorrecta"
+            );
+
+
+            item.innerHTML =
+                "<strong>Pregunta " +
+                (i + 1) +
+                ":</strong> " +
+                (esCorrecta
+                    ? "✓ Correcta"
+                    : "✗ Incorrecta");
+
+            resumen.appendChild(item);
+
+        }
+
+
+        mostrarResultado(puntos);
+
+    }
+
+
+    /* ==========================================
+       MOSTRAR RESULTADO
+    ========================================== */
+
+    function mostrarResultado(puntos) {
+
+        document.getElementById("quiz").style.display =
+            "none";
+
+        document.getElementById("resultado").style.display =
+            "block";
+
+        document.getElementById("puntaje").textContent =
+            puntos + " / " + totalPreguntas;
+
+
+        let mensaje;
+
+
+        if (puntos === 10) {
+
+            mensaje =
+                "¡Excelente! Dominas muy bien el modelo OSI y sus diferencias con TCP/IP. 🚀";
+
+        } else if (puntos >= 8) {
+
+            mensaje =
+                "¡Muy buen trabajo! Tienes una base sólida sobre OSI y TCP/IP. 💪";
+
+        } else if (puntos >= 6) {
+
+            mensaje =
+                "Vas bien. Repasa especialmente la correspondencia entre las capas de OSI y TCP/IP.";
+
+        } else {
+
+            mensaje =
+                "Hay que darle otra vuelta al tema. No pasa nada: las redes tienen capas... y este quiz también.";
+
+        }
+
+
+        document.getElementById("mensaje").textContent =
+            mensaje;
+
+    }
+
+
+    /* ==========================================
+       REINICIAR
+    ========================================== */
+
+    function reiniciarQuiz() {
+
+        location.reload();
+
+    }
+
+
+    /* ==========================================
+       INICIALIZAR
+    ========================================== */
+
+    actualizarInterfaz();
+
+</script>
+
+</body>
+</html>
